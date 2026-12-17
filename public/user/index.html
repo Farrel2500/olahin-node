@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - Olahin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FBF7EE] min-h-screen text-gray-800">
+
+    <div id="navbar"></div>
+
+    <main class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+
+            <!-- 1. Hero Banner -->
+            <div class="relative rounded-[36px] overflow-hidden shadow-lg h-[320px] sm:h-[380px] flex items-center bg-gray-900">
+                <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1600&q=80"
+                     alt="Banner Olahin"
+                     class="absolute inset-0 w-full h-full object-cover opacity-85">
+                <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent"></div>
+
+                <div class="relative z-10 px-8 sm:px-14 max-w-xl">
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+                        Selamat Pagi,<br>
+                        Yuk Mau Olahin apa hari ini?
+                    </h1>
+                    <div class="mt-7">
+                        <a href="/user/resep.html"
+                           class="inline-block bg-[#FF7A00] hover:bg-[#e06b00] text-white font-bold py-3.5 px-8 rounded-full shadow-lg transition duration-200 transform hover:scale-105 text-sm sm:text-base">
+                            Jelajahi Resep
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Dual Cards: Anggaran & Riwayat Bahan -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card Kiri -->
+                <div class="bg-white rounded-[32px] p-7 shadow-sm border border-orange-50/50 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-[#143E35]">Anggaran makananmu</h2>
+                        <p class="text-xs text-gray-500 mt-1">Rangkuman pengeluaran makanan bulanan kamu ada disini!</p>
+
+                        <div class="mt-6">
+                            <div id="totalPengeluaran" class="text-3xl font-extrabold text-[#111827]">Rp0</div>
+                            <div id="targetBulanan" class="text-xs text-gray-400 mt-1">Dari Rp0</div>
+                        </div>
+
+                        <div class="mt-5">
+                            <div id="persenText" class="flex justify-end text-xs font-bold text-gray-600 mb-1">0%</div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                                <div id="progressBar" class="bg-[#143E35] h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <div id="sisaAnggaran" class="text-xs text-gray-500 mt-2 font-medium">Sisa Rp0</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-7">
+                        <a href="/user/anggaran.html"
+                           class="block w-full bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold py-3 px-4 rounded-2xl transition duration-200 text-center text-sm shadow">
+                            Lihat detail anggaran
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card Kanan -->
+                <div class="bg-white rounded-[32px] p-7 shadow-sm border border-orange-50/50 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-[#143E35]">Riwayat bahan yang dibeli</h2>
+                        <p class="text-xs text-gray-500 mt-1">Terbanyak setiap minggu</p>
+
+                        <div id="riwayatList" class="mt-6 space-y-4">
+                            <div class="text-xs text-gray-400">Memuat data...</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-7">
+                        <a href="/user/stok.html"
+                           class="block w-full bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold py-3 px-4 rounded-2xl transition duration-200 text-center text-sm shadow">
+                            Lihat Kelola Bahan
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Resep Trending -->
+            <div class="space-y-4">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-[#111827]">Resep Trending</h2>
+                    <p class="text-xs text-gray-500 mt-1">Rekomendasi resep berdasarkan bahan yang kamu punya</p>
+                </div>
+                <div id="resepGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2"></div>
+            </div>
+
+            <!-- 4. Berita Terkini -->
+            <div class="space-y-4 pt-4">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-[#111827]">Berita Terkini</h2>
+                    <p class="text-xs text-gray-500 mt-1">Semua informasi harga bahan untuk keuangan yang lebih teratur</p>
+                </div>
+                <div id="beritaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2"></div>
+            </div>
+
+            <!-- 5. Footer -->
+            <footer class="pt-12 pb-6 border-t border-orange-100/60 mt-12">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="space-y-3">
+                        <span class="text-2xl font-black text-[#FF7A00]">Olahin'</span>
+                        <p class="text-xs text-gray-500 font-medium">Masak terencana, dompet terjaga</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 uppercase tracking-wider mb-3">Company</h4>
+                        <ul class="space-y-2 text-xs text-gray-600">
+                            <li><a href="#" class="hover:text-orange-600">About us</a></li>
+                            <li><a href="#" class="hover:text-orange-600">Career</a></li>
+                            <li><a href="#" class="hover:text-orange-600">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 uppercase tracking-wider mb-3">Features</h4>
+                        <ul class="space-y-2 text-xs text-gray-600">
+                            <li><a href="/user/anggaran.html" class="hover:text-orange-600">Anggaran</a></li>
+                            <li><a href="/user/stok.html" class="hover:text-orange-600">Kelola bahan</a></li>
+                            <li><a href="/user/resep.html" class="hover:text-orange-600">Resep cerdas</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 uppercase tracking-wider mb-3">Support</h4>
+                        <ul class="space-y-2 text-xs text-gray-600">
+                            <li><a href="#" class="hover:text-orange-600">Help center</a></li>
+                            <li><a href="#" class="hover:text-orange-600">Customer service</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+    </main>
+
+    <script src="/user/js/app.js"></script>
+    <script>
+        initNavbar('beranda');
+
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/dashboard');
+                const data = await res.json();
+                if (data.status !== 'success') return;
+
+                // Anggaran card
+                document.getElementById('totalPengeluaran').innerText = 'Rp' + formatRupiah(data.anggaran.total_pengeluaran_aktual);
+                document.getElementById('targetBulanan').innerText = 'Dari Rp' + formatRupiah(data.anggaran.target_bulanan);
+                document.getElementById('persenText').innerText = data.persen_terpakai + '%';
+                document.getElementById('progressBar').style.width = data.persen_terpakai + '%';
+                document.getElementById('sisaAnggaran').innerText = 'Sisa Rp' + formatRupiah(data.sisa_anggaran);
+
+                // Riwayat kategori
+                const riwayatEl = document.getElementById('riwayatList');
+                if (data.riwayat_kategori && data.riwayat_kategori.length > 0) {
+                    riwayatEl.innerHTML = data.riwayat_kategori.map(k => `
+                        <div class="flex items-center justify-between text-sm py-1 border-b border-gray-50">
+                            <span class="font-medium text-gray-700">${k.kategori || 'Umum'}</span>
+                            <span class="font-semibold text-gray-900">${k.total} barang</span>
+                        </div>
+                    `).join('');
+                } else {
+                    riwayatEl.innerHTML = `
+                        <div class="flex items-center justify-between text-sm py-1 border-b border-gray-50">
+                            <span class="font-medium text-gray-700">Sayuran</span><span class="font-semibold text-gray-900">0 barang</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm py-1 border-b border-gray-50">
+                            <span class="font-medium text-gray-700">Daging</span><span class="font-semibold text-gray-900">0 barang</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm py-1">
+                            <span class="font-medium text-gray-700">Bumbu</span><span class="font-semibold text-gray-900">0 barang</span>
+                        </div>`;
+                }
+
+                // Resep trending
+                document.getElementById('resepGrid').innerHTML = data.resep_trending.map(r => `
+                    <div class="bg-white rounded-[28px] overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-48 w-full overflow-hidden bg-gray-100">
+                                <img src="${r.gambar_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'}" alt="${r.judul_resep}" class="w-full h-full object-cover">
+                                <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full flex items-center space-x-1 shadow text-xs font-bold text-gray-800">
+                                    <span class="text-amber-500">★</span>
+                                    <span>${r.rating || 4.8}</span>
+                                </div>
+                                <div class="absolute top-3 right-3 bg-black/40 backdrop-blur-sm text-white px-3 py-1 rounded-full text-[11px] font-medium">
+                                    ${r.tag || 'Rekomendasi'}
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="font-bold text-gray-900 text-base">
+                                    <a href="/user/resep.html" class="hover:text-orange-600 transition">${r.judul_resep}</a>
+                                </h3>
+                                <div class="flex items-center space-x-3 text-xs text-gray-500 mt-2 font-medium">
+                                    <span>⏱ ${r.waktu_memasak || 15} Menit</span>
+                                    <span>•</span>
+                                    <span>${r.kesulitan || 'Mudah'}</span>
+                                    <span>•</span>
+                                    <span>🍽 ${r.porsi || 1} Porsi</span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-3 line-clamp-2">${r.instruksi_masak}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Berita terkini
+                document.getElementById('beritaGrid').innerHTML = data.berita_terkini.map(b => `
+                    <div class="bg-white rounded-[28px] overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition duration-200">
+                        <div class="h-44 w-full overflow-hidden">
+                            <img src="${b.gambar_url}" alt="${b.judul}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="font-semibold text-gray-900 text-xs sm:text-sm leading-snug line-clamp-3">${b.judul}</h3>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

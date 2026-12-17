@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anggaran & Belanja Mingguan - Olahin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FBF7EE] min-h-screen text-gray-800">
+
+    <div id="navbar"></div>
+
+    <main class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <!-- Alert Flash Message -->
+            <div id="alertBox" class="hidden p-4 mb-4 text-sm text-green-800 rounded-xl bg-green-100 border border-green-200 shadow-sm flex items-center justify-between">
+                <span id="alertText"></span>
+                <button type="button" onclick="document.getElementById('alertBox').classList.add('hidden')" class="text-green-600 hover:text-green-900 font-bold ml-4">&times;</button>
+            </div>
+
+            <!-- Top Grid: Status Anggaran & Bar Chart -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Card 1: Status Anggaran Sekarang -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-orange-50 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xl font-bold text-[#143E35]">Status anggaran sekarang</h2>
+                            <button onclick="openTargetModal()" class="text-xs text-orange-600 hover:underline font-semibold">
+                                Atur Target
+                            </button>
+                        </div>
+                        <p id="tahunLabel" class="text-sm text-gray-400 mt-1">Anggaran untuk 2026</p>
+
+                        <div class="mt-8">
+                            <div id="totalPengeluaran" class="text-3xl font-extrabold text-[#111827]">Rp0</div>
+                            <div id="targetBulanan" class="text-sm text-gray-500 mt-1">Dari Rp0</div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="mt-6">
+                            <div id="persenText" class="flex justify-end text-xs font-bold text-gray-600 mb-1">0%</div>
+                            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                <div id="progressBar" class="bg-[#143E35] h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <div id="sisaAnggaran" class="text-xs text-gray-500 mt-2 font-medium">Sisa Rp0</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <button onclick="openTargetModal()" class="w-full bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold py-3 px-4 rounded-2xl transition duration-200 text-center shadow">
+                            Atur & Sesuaikan Anggaran
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2: Data Pengeluaran /Minggu (Bar Chart) -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-orange-50 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xl font-bold text-[#143E35]">Data pengeluaran</h2>
+                        <span class="text-sm text-gray-500 font-medium">/Minggu</span>
+                    </div>
+
+                    <div class="relative h-64 pt-6 pb-2 flex">
+                        <!-- Y-Axis Labels -->
+                        <div id="yAxisLabels" class="flex flex-col justify-between text-[11px] text-gray-400 font-medium pr-3 py-1 select-none text-right w-20">
+                            <span>Rp500.000</span>
+                            <span>Rp375.000</span>
+                            <span>Rp250.000</span>
+                            <span>Rp125.000</span>
+                            <span>0</span>
+                        </div>
+
+                        <!-- Chart Area -->
+                        <div class="flex-1 relative flex flex-col justify-between">
+                            <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                                <div class="border-b border-gray-100 w-full h-0"></div>
+                                <div class="border-b border-gray-100 w-full h-0"></div>
+                                <div class="border-b border-gray-100 w-full h-0"></div>
+                                <div class="border-b border-gray-100 w-full h-0"></div>
+                                <div class="border-b border-gray-200 w-full h-0"></div>
+                            </div>
+
+                            <div id="chartBars" class="absolute inset-0 flex items-end justify-around px-2 z-10"></div>
+                        </div>
+                    </div>
+
+                    <!-- X-Axis Labels -->
+                    <div class="flex justify-around pl-20 pr-2 pt-2 text-xs font-semibold text-gray-500">
+                        <span class="w-14 text-center">1</span>
+                        <span class="w-14 text-center">2</span>
+                        <span class="w-14 text-center">3</span>
+                        <span class="w-14 text-center">4</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Section: Belanja Mingguan (Kanban Grid) -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-orange-50">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-[#111827]">Belanja Mingguan</h2>
+
+                    <div class="flex items-center space-x-2">
+                        <input type="month" id="filterBulan" onchange="loadAnggaran()"
+                               class="text-xs rounded-xl border border-gray-300 px-3 py-2 text-gray-700 shadow-sm focus:border-orange-500 focus:ring-orange-500">
+                        <select id="filterMinggu" onchange="loadAnggaran()"
+                                class="text-xs rounded-xl border border-gray-300 px-3 py-2 text-gray-700 shadow-sm focus:border-orange-500 focus:ring-orange-500">
+                            <option value="1">Minggu ke-1</option>
+                            <option value="2">Minggu ke-2</option>
+                            <option value="3">Minggu ke-3</option>
+                            <option value="4">Minggu ke-4</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="kanbanGrid" class="grid grid-cols-1 md:grid-cols-5 gap-4 divide-y md:divide-y-0 md:divide-x divide-gray-100"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL TAMBAH / EDIT BELANJAAN -->
+    <div id="groceryModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black bg-opacity-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[32px] max-w-lg w-full p-8 shadow-2xl relative border border-gray-100">
+            <button onclick="closeGroceryModal()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            <h3 id="modalTitle" class="text-2xl font-bold text-[#111827] mb-6">Tambah bahan belanjaan</h3>
+
+            <form id="groceryForm" onsubmit="submitGrocery(event)">
+                <input type="hidden" id="editId" value="">
+                <input type="hidden" id="formHari" value="Senin">
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Nama Bahan</label>
+                    <input type="text" id="formNamaBarang" placeholder="Contoh: Bawang Merah" required
+                           class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Kuantitas</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" step="0.01" id="formJumlah" placeholder="Jumlah (misal: 1)" required
+                               class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                        <select id="formSatuan" required
+                                class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                            <option value="kg">kg</option>
+                            <option value="gram">gram</option>
+                            <option value="liter">liter</option>
+                            <option value="ml">ml</option>
+                            <option value="butir">butir</option>
+                            <option value="ikat">ikat</option>
+                            <option value="bungkus">bungkus</option>
+                            <option value="pcs">pcs</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Harga (Rp)</label>
+                    <input type="number" id="formHarga" placeholder="Contoh: 20000" required
+                           class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                </div>
+
+                <div class="mb-8">
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Kategori bahan</label>
+                    <input type="text" id="formKategori" placeholder="Contoh: Sayur, Bumbu, Sembako"
+                           class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button type="button" onclick="closeGroceryModal()"
+                            class="w-1/2 py-3 border border-gray-400 text-gray-700 font-semibold rounded-full hover:bg-gray-50 transition text-sm">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="w-1/2 py-3 bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold rounded-full shadow-md transition text-sm">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ATUR TARGET ANGGARAN -->
+    <div id="targetModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black bg-opacity-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[32px] max-w-md w-full p-8 shadow-2xl relative border border-gray-100">
+            <button onclick="closeTargetModal()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            <h3 class="text-xl font-bold text-[#111827] mb-4">Atur Target Anggaran Bulanan</h3>
+
+            <form onsubmit="submitTarget(event)">
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Target Budget (Rp)</label>
+                    <input type="number" id="inputTargetBulanan" required
+                           class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button type="button" onclick="closeTargetModal()" class="w-1/2 py-3 border border-gray-400 text-gray-700 font-semibold rounded-full hover:bg-gray-50 text-sm">Batal</button>
+                    <button type="submit" class="w-1/2 py-3 bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold rounded-full text-sm">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/user/js/app.js"></script>
+    <script>
+        initNavbar('anggaran');
+        document.getElementById('filterBulan').value = getCurrentMonth();
+
+        let currentTargetBulanan = 1000000;
+        const hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+
+        function showAlert(msg) {
+            document.getElementById('alertText').innerText = msg;
+            document.getElementById('alertBox').classList.remove('hidden');
+        }
+
+        async function loadAnggaran() {
+            const bulan = document.getElementById('filterBulan').value;
+            const minggu = document.getElementById('filterMinggu').value;
+
+            const res = await fetch(`/api/anggaran?bulan_tahun=${bulan}&minggu_ke=${minggu}`);
+            const data = await res.json();
+            if (data.status !== 'success') return;
+
+            currentTargetBulanan = Number(data.anggaran.target_bulanan);
+            document.getElementById('tahunLabel').innerText = 'Anggaran untuk ' + bulan.split('-')[0];
+            document.getElementById('totalPengeluaran').innerText = 'Rp' + formatRupiah(data.anggaran.total_pengeluaran_aktual);
+            document.getElementById('targetBulanan').innerText = 'Dari Rp' + formatRupiah(currentTargetBulanan);
+            document.getElementById('persenText').innerText = data.persen_terpakai + '%';
+            document.getElementById('progressBar').style.width = data.persen_terpakai + '%';
+            document.getElementById('sisaAnggaran').innerText = 'Sisa Rp' + formatRupiah(data.sisa_anggaran);
+            document.getElementById('inputTargetBulanan').value = currentTargetBulanan;
+
+            // Render Bar Chart
+            const chart = data.chart_mingguan;
+            const maxMingguan = Math.max(chart[1] || 0, chart[2] || 0, chart[3] || 0, chart[4] || 0);
+            let chartTargetY = Math.max(currentTargetBulanan > 0 ? currentTargetBulanan / 2 : 500000, maxMingguan);
+            if (chartTargetY <= 0) chartTargetY = 500000;
+
+            document.getElementById('yAxisLabels').innerHTML = `
+                <span>Rp${formatRupiah(chartTargetY)}</span>
+                <span>Rp${formatRupiah(Math.round(chartTargetY * 0.75))}</span>
+                <span>Rp${formatRupiah(Math.round(chartTargetY * 0.5))}</span>
+                <span>Rp${formatRupiah(Math.round(chartTargetY * 0.25))}</span>
+                <span>0</span>
+            `;
+
+            let barsHtml = '';
+            for (let m = 1; m <= 4; m++) {
+                const val = chart[m] || 0;
+                const heightPct = val > 0 ? Math.min(100, Math.max(6, Math.round((val / chartTargetY) * 100))) : 0;
+                barsHtml += `
+                    <div class="flex flex-col items-center w-14 h-full justify-end group relative">
+                        <div class="absolute -top-7 bg-gray-800 text-white text-[11px] py-1 px-2 rounded-lg opacity-0 group-hover:opacity-100 transition duration-150 pointer-events-none whitespace-nowrap z-20 shadow-md">
+                            Minggu ${m}: Rp${formatRupiah(val)}
+                        </div>
+                        ${heightPct > 0
+                            ? `<div class="w-full bg-[#FF7A00] rounded-xl transition-all duration-500 group-hover:bg-[#e06b00] shadow-sm" style="height: ${heightPct}%;"></div>`
+                            : `<div class="w-full bg-orange-100/60 rounded-xl" style="height: 4px;"></div>`
+                        }
+                    </div>
+                `;
+            }
+            document.getElementById('chartBars').innerHTML = barsHtml;
+
+            // Render Kanban Board
+            const groceries = data.groceries || [];
+            let kanbanHtml = '';
+            hariList.forEach((hari, idx) => {
+                const items = groceries.filter(g => g.hari === hari);
+                const itemsHtml = items.length > 0
+                    ? items.map(item => `
+                        <div class="bg-[#F9FAFB] hover:bg-orange-50/50 p-3 rounded-2xl border border-gray-100 transition shadow-sm relative group">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-gray-800">${item.nama_barang} - ${item.kuantitas}</p>
+                                    <p class="text-xs text-gray-500 mt-1">Rp.${formatRupiah(item.harga)}</p>
+                                </div>
+                                <div class="flex items-center space-x-1 opacity-80 group-hover:opacity-100">
+                                    <button onclick='openEditModal(${JSON.stringify(item)})' title="Edit" class="p-1 text-gray-400 hover:text-orange-600 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                        </svg>
+                                    </button>
+                                    <button onclick="deleteGrocery(${item.id_grocery})" title="Hapus" class="p-1 text-gray-400 hover:text-red-600 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')
+                    : `<div class="text-[11px] text-gray-400 italic py-2">Belum ada belanjaan</div>`;
+
+                kanbanHtml += `
+                    <div class="flex flex-col justify-between pt-4 md:pt-0 ${idx > 0 ? 'md:pl-4' : ''}">
+                        <div>
+                            <h3 class="font-bold text-[#111827] text-base mb-4">${hari}</h3>
+                            <div class="space-y-3">${itemsHtml}</div>
+                        </div>
+                        <div class="mt-6 flex justify-center">
+                            <button type="button" onclick="openCreateModal('${hari}')"
+                                    class="w-9 h-9 rounded-full bg-[#FF9D00] hover:bg-[#e58d00] text-white flex items-center justify-center font-bold text-lg shadow-md transition transform hover:scale-110">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('kanbanGrid').innerHTML = kanbanHtml;
+        }
+
+        function openCreateModal(hari) {
+            document.getElementById('modalTitle').innerText = `Tambah bahan belanjaan (${hari})`;
+            document.getElementById('editId').value = '';
+            document.getElementById('formHari').value = hari;
+            document.getElementById('formNamaBarang').value = '';
+            document.getElementById('formJumlah').value = '';
+            document.getElementById('formSatuan').value = 'kg';
+            document.getElementById('formHarga').value = '';
+            document.getElementById('formKategori').value = '';
+            document.getElementById('groceryModal').classList.remove('hidden');
+        }
+
+        function openEditModal(item) {
+            document.getElementById('modalTitle').innerText = 'Edit bahan belanjaan';
+            document.getElementById('editId').value = item.id_grocery;
+            document.getElementById('formHari').value = item.hari;
+            document.getElementById('formNamaBarang').value = item.nama_barang;
+
+            const parts = (item.kuantitas || '').split(' ');
+            document.getElementById('formJumlah').value = parts[0] || '';
+            document.getElementById('formSatuan').value = parts[1] || 'kg';
+            document.getElementById('formHarga').value = item.harga;
+            document.getElementById('formKategori').value = item.kategori || '';
+            document.getElementById('groceryModal').classList.remove('hidden');
+        }
+
+        function closeGroceryModal() {
+            document.getElementById('groceryModal').classList.add('hidden');
+        }
+
+        function openTargetModal() {
+            document.getElementById('targetModal').classList.remove('hidden');
+        }
+
+        function closeTargetModal() {
+            document.getElementById('targetModal').classList.add('hidden');
+        }
+
+        async function submitGrocery(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const payload = {
+                nama_barang: document.getElementById('formNamaBarang').value,
+                jumlah: Number(document.getElementById('formJumlah').value),
+                satuan: document.getElementById('formSatuan').value,
+                harga: Number(document.getElementById('formHarga').value),
+                kategori: document.getElementById('formKategori').value || 'Grocery',
+                hari: document.getElementById('formHari').value,
+                minggu_ke: Number(document.getElementById('filterMinggu').value),
+                bulan_tahun: document.getElementById('filterBulan').value
+            };
+
+            const url = editId ? `/api/grocery/${editId}` : '/api/grocery';
+            const method = editId ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            closeGroceryModal();
+            showAlert(data.message || 'Berhasil disimpan!');
+            loadAnggaran();
+        }
+
+        async function deleteGrocery(id) {
+            if (!confirm('Hapus barang belanjaan ini?')) return;
+            const res = await fetch(`/api/grocery/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            showAlert(data.message || 'Berhasil dihapus.');
+            loadAnggaran();
+        }
+
+        async function submitTarget(e) {
+            e.preventDefault();
+            const res = await fetch('/api/anggaran/target', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    target_bulanan: Number(document.getElementById('inputTargetBulanan').value),
+                    bulan_tahun: document.getElementById('filterBulan').value
+                })
+            });
+            const data = await res.json();
+            closeTargetModal();
+            showAlert(data.message || 'Target anggaran diperbarui!');
+            loadAnggaran();
+        }
+
+        loadAnggaran();
+    </script>
+</body>
+</html>

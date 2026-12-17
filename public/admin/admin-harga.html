@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Estimasi Harga Bahan - Admin Olahin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FCF6EE] min-h-screen flex text-gray-800">
+
+    <div id="adminSidebar"></div>
+
+    <main class="flex-1 p-8 lg:p-10 overflow-y-auto">
+        <div class="max-w-6xl mx-auto space-y-6">
+
+            <div>
+                <h1 class="text-2xl font-extrabold text-gray-900">Kelola Estimasi Harga Bahan</h1>
+                <p class="text-xs text-gray-500 mt-1">Perbarui estimasi harga pasar terkini untuk setiap bahan secara langsung</p>
+            </div>
+
+            <div id="adminAlert" class="hidden">
+                <span id="adminAlertText"></span>
+                <button onclick="document.getElementById('adminAlert').classList.add('hidden')" class="font-bold ml-4">&times;</button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-orange-50/70 overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="bg-[#FDF3E7] text-gray-700 text-xs">
+                            <th class="py-3 px-4 text-left rounded-l-xl font-semibold">Nama Bahan</th>
+                            <th class="py-3 px-4 text-left font-semibold">Kategori</th>
+                            <th class="py-3 px-4 text-left font-semibold">Satuan Terkecil</th>
+                            <th class="py-3 px-4 text-left font-semibold">Harga Estimasi (Rp)</th>
+                            <th class="py-3 px-4 text-right rounded-r-xl font-semibold">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableHarga" class="divide-y divide-gray-100 text-xs"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="/admin/js/admin.js"></script>
+    <script>
+        initAdminSidebar('harga');
+
+        async function loadHarga() {
+            const res = await fetch('/api/admin/estimasi-harga');
+            const json = await res.json();
+            const list = json.data || [];
+
+            const tbody = document.getElementById('tableHarga');
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-400">Belum ada data bahan di master_bahan.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(b => `
+                <tr class="hover:bg-orange-50/40">
+                    <td class="py-3.5 px-4 font-bold text-gray-900">${b.nama_bahan}</td>
+                    <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">${b.nama_kategori || '-'}</span></td>
+                    <td class="py-3.5 px-4 text-gray-600">${b.satuan_terkecil}</td>
+                    <td class="py-3.5 px-4">
+                        <input type="number" id="harga-${b.id_bahan}" value="${b.harga_estimasi}"
+                               class="w-40 px-4 py-2 rounded-full border border-gray-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#FF8A00]">
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                        <button onclick="simpanHarga(${b.id_bahan})"
+                                class="px-5 py-2 rounded-full bg-[#FF8A00] hover:bg-[#e07900] text-white font-semibold text-xs shadow transition">
+                            Simpan
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function simpanHarga(id) {
+            const val = document.getElementById(`harga-${id}`).value;
+            const res = await fetch(`/api/admin/estimasi-harga/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ harga_estimasi: val })
+            });
+            const json = await res.json();
+            if (!res.ok) {
+                showAdminAlert(json.message || 'Gagal memperbarui harga.', true);
+                return;
+            }
+            showAdminAlert(json.message, false);
+        }
+
+        loadHarga();
+    </script>
+</body>
+</html>

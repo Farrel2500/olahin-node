@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resep - Olahin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FBF7EE] min-h-screen text-gray-800">
+
+    <div id="navbar"></div>
+
+    <main class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-[#143E35]">Daftar Resep</h1>
+                    <p class="text-xs text-gray-500 mt-1">Kelola resep masakan favoritmu</p>
+                </div>
+                <button onclick="openResepModal()"
+                        class="bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold py-2.5 px-6 rounded-full shadow transition text-sm">
+                    + Tambah Resep
+                </button>
+            </div>
+
+            <div id="alertBox" class="hidden p-4 text-sm text-green-800 rounded-xl bg-green-100 border border-green-200 flex items-center justify-between">
+                <span id="alertText"></span>
+                <button onclick="document.getElementById('alertBox').classList.add('hidden')" class="font-bold">&times;</button>
+            </div>
+
+            <div id="resepList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </main>
+
+    <!-- MODAL TAMBAH / EDIT RESEP -->
+    <div id="resepModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black bg-opacity-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[32px] max-w-lg w-full p-8 shadow-2xl relative">
+            <button onclick="closeResepModal()" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            <h3 id="modalTitle" class="text-2xl font-bold text-[#111827] mb-6">Tambah Resep Baru</h3>
+
+            <form onsubmit="submitResep(event)">
+                <input type="hidden" id="editResepId" value="">
+
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Judul Resep</label>
+                    <input type="text" id="judulResep" required placeholder="Contoh: Nasi Goreng Kampung"
+                           class="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Kesulitan</label>
+                        <select id="kesulitan" class="w-full px-3 py-2.5 rounded-2xl border border-gray-300 text-sm">
+                            <option value="Mudah">Mudah</option>
+                            <option value="Sedang">Sedang</option>
+                            <option value="Sulit">Sulit</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Porsi</label>
+                        <input type="number" id="porsi" value="2" min="1" required class="w-full px-3 py-2.5 rounded-2xl border border-gray-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Waktu (mnt)</label>
+                        <input type="number" id="waktuMemasak" value="20" min="1" required class="w-full px-3 py-2.5 rounded-2xl border border-gray-300 text-sm">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">URL Gambar (Opsional)</label>
+                    <input type="text" id="gambarUrl" placeholder="https://..."
+                           class="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Instruksi Masak</label>
+                    <textarea id="instruksiMasak" rows="4" required placeholder="Langkah-langkah memasak..."
+                              class="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm"></textarea>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button type="button" onclick="closeResepModal()" class="w-1/2 py-3 border border-gray-400 text-gray-700 font-semibold rounded-full hover:bg-gray-50 text-sm">Batal</button>
+                    <button type="submit" class="w-1/2 py-3 bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold rounded-full text-sm">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/user/js/app.js"></script>
+    <script>
+        initNavbar('resep');
+
+        function showAlert(msg) {
+            document.getElementById('alertText').innerText = msg;
+            document.getElementById('alertBox').classList.remove('hidden');
+        }
+
+        async function loadResep() {
+            const res = await fetch('/api/resep');
+            const data = await res.json();
+            const list = data.data || [];
+
+            const container = document.getElementById('resepList');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-gray-400 text-sm">Belum ada resep. Klik "+ Tambah Resep" untuk mulai membuat!</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(r => `
+                <div class="bg-white rounded-[28px] overflow-hidden shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <div>
+                        <div class="h-44 w-full bg-gray-100 overflow-hidden">
+                            <img src="${r.gambar_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'}" alt="${r.judul_resep}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-5">
+                            <h3 class="font-bold text-gray-900 text-lg">${r.judul_resep}</h3>
+                            <div class="flex items-center space-x-3 text-xs text-gray-500 mt-1 font-medium">
+                                <span>⏱ ${r.waktu_memasak} Menit</span>
+                                <span>•</span>
+                                <span>${r.kesulitan || 'Mudah'}</span>
+                                <span>•</span>
+                                <span>🍽 ${r.porsi} Porsi</span>
+                            </div>
+                            <p class="text-xs text-gray-600 mt-3 whitespace-pre-line line-clamp-3">${r.instruksi_masak}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 flex space-x-2">
+                        <button onclick='editResep(${JSON.stringify(r)})' class="flex-1 py-2 text-xs font-semibold rounded-xl border border-orange-200 text-orange-600 hover:bg-orange-50 transition">Edit</button>
+                        <button onclick="deleteResep(${r.id_resep})" class="flex-1 py-2 text-xs font-semibold rounded-xl border border-red-200 text-red-600 hover:bg-red-50 transition">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openResepModal() {
+            document.getElementById('modalTitle').innerText = 'Tambah Resep Baru';
+            document.getElementById('editResepId').value = '';
+            document.getElementById('judulResep').value = '';
+            document.getElementById('kesulitan').value = 'Mudah';
+            document.getElementById('porsi').value = 2;
+            document.getElementById('waktuMemasak').value = 20;
+            document.getElementById('gambarUrl').value = '';
+            document.getElementById('instruksiMasak').value = '';
+            document.getElementById('resepModal').classList.remove('hidden');
+        }
+
+        function editResep(r) {
+            document.getElementById('modalTitle').innerText = 'Edit Resep';
+            document.getElementById('editResepId').value = r.id_resep;
+            document.getElementById('judulResep').value = r.judul_resep;
+            document.getElementById('kesulitan').value = r.kesulitan || 'Mudah';
+            document.getElementById('porsi').value = r.porsi || 1;
+            document.getElementById('waktuMemasak').value = r.waktu_memasak || 15;
+            document.getElementById('gambarUrl').value = r.gambar_url || '';
+            document.getElementById('instruksiMasak').value = r.instruksi_masak;
+            document.getElementById('resepModal').classList.remove('hidden');
+        }
+
+        function closeResepModal() {
+            document.getElementById('resepModal').classList.add('hidden');
+        }
+
+        async function submitResep(e) {
+            e.preventDefault();
+            const id = document.getElementById('editResepId').value;
+            const payload = {
+                judul_resep: document.getElementById('judulResep').value,
+                kesulitan: document.getElementById('kesulitan').value,
+                porsi: Number(document.getElementById('porsi').value),
+                waktu_memasak: Number(document.getElementById('waktuMemasak').value),
+                gambar_url: document.getElementById('gambarUrl').value || null,
+                instruksi_masak: document.getElementById('instruksiMasak').value
+            };
+            const url = id ? `/api/resep/${id}` : '/api/resep';
+            const method = id ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            closeResepModal();
+            showAlert(data.message || 'Resep disimpan!');
+            loadResep();
+        }
+
+        async function deleteResep(id) {
+            if (!confirm('Hapus resep ini?')) return;
+            const res = await fetch(`/api/resep/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            showAlert(data.message || 'Resep dihapus.');
+            loadResep();
+        }
+
+        loadResep();
+    </script>
+</body>
+</html>

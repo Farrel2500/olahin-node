@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Olahin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FBF7EE] min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-[32px] max-w-md w-full p-8 shadow-lg border border-orange-50">
+        <div class="text-center mb-8">
+            <span class="text-3xl font-black text-[#FF7A00]">Olahin'</span>
+            <p class="text-xs text-gray-500 mt-1">Buat akun baru untuk mulai mengatur masak & belanjamu</p>
+        </div>
+
+        <div id="errBox" class="hidden p-3 mb-4 text-xs text-red-700 bg-red-100 rounded-xl"></div>
+
+        <form onsubmit="handleRegister(event)">
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                <input type="text" id="username" required placeholder="Nama kamu"
+                       class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                <input type="email" id="email" required placeholder="email@contoh.com"
+                       class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                <input type="password" id="password" required placeholder="Minimal 6 karakter"
+                       class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FF7A00] text-sm">
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3 bg-[#FF7A00] hover:bg-[#e06b00] text-white font-semibold rounded-full shadow transition text-sm">
+                Daftar
+            </button>
+        </form>
+
+        <p class="text-center text-xs text-gray-500 mt-6">
+            Sudah punya akun? <a href="/user/login.html" class="text-[#FF7A00] font-semibold hover:underline">Masuk</a>
+        </p>
+    </div>
+
+    <script>
+        async function handleRegister(e) {
+            e.preventDefault();
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: document.getElementById('username').value,
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                window.location.href = '/user/index.html';
+            } else {
+                const err = document.getElementById('errBox');
+                err.innerText = data.message || 'Registrasi gagal.';
+                err.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
